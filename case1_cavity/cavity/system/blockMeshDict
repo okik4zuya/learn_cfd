@@ -1,0 +1,81 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM                                        |
+|  \\    /   O peration     | Case 1 of 50 — Lid-driven cavity                |
+|   \\  /    A nd           | Tier 0: tool fluency + canonical verification   |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Unit square cavity (L = 1 m).  Lid velocity U = 1 m/s.
+// Choosing L = 1 and U_lid = 1 makes Re = 1/nu and lets us compare directly
+// against Ghia et al. (1982), whose data is nondimensional (x/L, y/L, u/U).
+scale   1;
+
+vertices
+(
+    (0 0 0)        // 0
+    (1 0 0)        // 1
+    (1 1 0)        // 2
+    (0 1 0)        // 3
+    (0 0 0.1)      // 4   (z-depth arbitrary; faces are empty => true 2D)
+    (1 0 0.1)      // 5
+    (1 1 0.1)      // 6
+    (0 1 0.1)      // 7
+);
+
+// 64 x 64 uniform cells for the first run.
+// For the mesh-independence check (Case 6 discipline, applied here):
+//   change (64 64 1) -> (128 128 1) and re-run, then compare centerlines.
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (128 128 1) simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    movingWall          // the lid (top, y = 1) — drives the flow
+    {
+        type wall;
+        faces
+        (
+            (3 7 6 2)
+        );
+    }
+    fixedWalls          // left, right, bottom — no-slip
+    {
+        type wall;
+        faces
+        (
+            (0 4 7 3)   // left   (x = 0)
+            (2 6 5 1)   // right  (x = 1)
+            (1 5 4 0)   // bottom (y = 0)
+        );
+    }
+    frontAndBack        // the two z-faces — empty => solve 2D
+    {
+        type empty;
+        faces
+        (
+            (0 3 2 1)
+            (4 5 6 7)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

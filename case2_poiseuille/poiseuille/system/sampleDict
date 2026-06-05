@@ -1,0 +1,47 @@
+/*--------------------------------*- C++ -*----------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object sampleDict; }
+
+// Run after the solve with:  postProcess -func sampleDict -latestTime
+// Produces CSV under postProcessing/sampleDict/<time>/
+
+type            sets;
+libs            ("libsampling.so");
+
+interpolationScheme cellPoint;
+setFormat       csv;
+
+sets
+(
+    // (1) Outlet velocity profile: u_x vs y, in the fully developed region
+    //     (x = 0.29 m, just before outlet) -> overlay analytical parabola
+    outletProfile
+    {
+        type    uniform;
+        axis    y;
+        start   (0.29 0.0    0.0005);
+        end     (0.29 0.01   0.0005);
+        nPoints 200;
+    }
+
+    // (2) Centerline pressure: p vs x -> dp/dx slope vs analytical
+    centerlineP
+    {
+        type    uniform;
+        axis    x;
+        start   (0.0  0.005 0.0005);
+        end     (0.3  0.005 0.0005);
+        nPoints 300;
+    }
+
+    // (3) Centerline velocity: u_x vs x -> development length (flattens)
+    centerlineU
+    {
+        type    uniform;
+        axis    x;
+        start   (0.0  0.005 0.0005);
+        end     (0.3  0.005 0.0005);
+        nPoints 300;
+    }
+);
+
+fields ( U p );

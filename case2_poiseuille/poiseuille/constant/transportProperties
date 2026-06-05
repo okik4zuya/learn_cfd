@@ -1,0 +1,5 @@
+/*--------------------------------*- C++ -*----------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object transportProperties; }
+
+// nu = 1e-5 m^2/s.  Re = u_max * (2H) / nu = 1 * 0.01 / 1e-5 = 1000 (laminar, well below transition ~1400 for channel based on u_max).
+nu              [0 2 -1 0 0 0 0] 1e-5;

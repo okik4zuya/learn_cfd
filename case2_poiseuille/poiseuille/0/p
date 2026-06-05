@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*/
+FoamFile { version 2.0; format ascii; class volScalarField; object p; }
+
+// icoFoam pressure is KINEMATIC (p/rho), units m^2/s^2.
+// Driving drop chosen so analytical u_max = 1 m/s:
+//   -dp/dx = 2*nu*u_max / H^2 = 2*1e-5*1 / 0.005^2 = 0.8 m^2/s^2 per m
+//   over L = 0.3 m  ->  dp = 0.24 m^2/s^2.  Outlet pinned to 0.
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 0.24;
+    }
+    outlet
+    {
+        type            fixedValue;
+        value           uniform 0;
+    }
+    walls
+    {
+        type            zeroGradient;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+}

@@ -1,0 +1,69 @@
+/*--------------------------------*- C++ -*----------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     icoFoam;
+
+startFrom       startTime;
+startTime       0;
+
+stopAt          endTime;
+
+// icoFoam is a transient solver; the cavity asymptotes to a steady state.
+// endTime is set generously. Watch the residuals (function object below) and
+// stop the run (Ctrl-C) once they flatten — runTimeModifiable lets you edit
+// this file mid-run.
+endTime         10;
+
+// Fixed time step. Co = U*dt/dx.  dx = 1/64 = 0.0156 m, U_max ~ 1 m/s.
+// dt = 0.005 => Co ~ 0.32 (< 1, as required). For the 128^2 mesh, halve dt
+// to 0.0025 to keep Co in the same range.
+deltaT          0.005;
+
+writeControl    timeStep;
+writeInterval   200;          // a snapshot every 1 s of sim time
+
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+
+runTimeModifiable true;
+
+// ---------------------------------------------------------------------------
+// Function objects: set these up BEFORE the run (Tier-0 habit). Re-running a
+// transient case just to recover a number wastes compute.
+// ---------------------------------------------------------------------------
+functions
+{
+    // Initial residuals per equation per time step -> the convergence story.
+    // Output: postProcessing/residuals/0/residuals.dat
+    residuals
+    {
+        type            residuals;
+        libs            ("libutilityFunctionObjects.so");
+        fields          (p U);
+        writeControl    timeStep;
+        writeInterval   1;
+    }
+
+    // Running min/max of velocity — a quick sanity check (should settle).
+    minMaxU
+    {
+        type            fieldMinMax;
+        libs            ("libfieldFunctionObjects.so");
+        fields          (U);
+        writeControl    timeStep;
+        writeInterval   50;
+    }
+}
+
+// ************************************************************************* //

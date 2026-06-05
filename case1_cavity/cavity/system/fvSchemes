@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Marching a transient solver to a steady state. First-order Euler in time is
+// fine here (we only care about the converged field, not time accuracy).
+ddtSchemes
+{
+    default         Euler;
+}
+
+gradSchemes
+{
+    default         Gauss linear;
+}
+
+// Gauss linear = 2nd-order central. On this benign, well-resolved cavity it is
+// stable and accurate. (On the later fluidized-bed cases, central convection of
+// momentum will need bounding — but not here; keep it clean for verification.)
+divSchemes
+{
+    default         none;
+    div(phi,U)      Gauss linear;
+}
+
+// Orthogonal correction not needed: the mesh is perfectly orthogonal.
+laplacianSchemes
+{
+    default         Gauss linear orthogonal;
+}
+
+interpolationSchemes
+{
+    default         linear;
+}
+
+snGradSchemes
+{
+    default         orthogonal;
+}
+
+// ************************************************************************* //

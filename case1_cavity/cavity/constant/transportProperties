@@ -1,0 +1,21 @@
+/*--------------------------------*- C++ -*----------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// With L = 1 m and U_lid = 1 m/s,  Re = U*L/nu = 1/nu.
+//
+//   Re = 100   ->  nu = 0.01     (this file, as shipped)
+//   Re = 1000  ->  nu = 0.001    (the second verification point; just edit below)
+//
+// Ghia et al. (1982) tabulate both Re = 100 and Re = 1000, so run both and
+// overlay against benchmark/ghia_*.csv.
+
+nu              [0 2 -1 0 0 0 0] 0.001;
+
+// ************************************************************************* //

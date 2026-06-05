@@ -1,0 +1,18 @@
+/*--------------------------------*- C++ -*----------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object fvSchemes; }
+
+ddtSchemes      { default Euler; }
+
+gradSchemes     { default Gauss linear; }
+
+divSchemes
+{
+    default         none;
+    div(phi,U)      Gauss linear;   // 2nd-order; flow is laminar & aligned, stable here
+}
+
+laplacianSchemes  { default Gauss linear orthogonal; }
+
+interpolationSchemes { default linear; }
+
+snGradSchemes   { default orthogonal; }

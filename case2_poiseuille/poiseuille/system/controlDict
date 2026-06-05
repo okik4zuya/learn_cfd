@@ -1,0 +1,43 @@
+/*--------------------------------*- C++ -*----------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
+
+application     icoFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+
+// Convective scale ~ L/u_max = 0.3 s; viscous diffusion across the gap
+// H^2/nu = 0.005^2/1e-5 = 2.5 s.  Run to 5 s for a steady parabola.
+endTime         5;
+deltaT          0.001;       // Co = u_max*dt/dx = 1*0.001/0.0015 ~ 0.67 < 1
+
+writeControl    timeStep;
+writeInterval   500;         // every 0.5 s
+purgeWrite      0;
+
+writeFormat     ascii;
+writePrecision  6;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    residuals
+    {
+        type            solverInfo;
+        libs            ("libutilityFunctionObjects.so");
+        fields          (U p);
+    }
+
+    minMaxU
+    {
+        type            fieldMinMax;
+        libs            ("libfieldFunctionObjects.so");
+        fields          (U);
+        writeControl    timeStep;
+        writeInterval   100;
+    }
+}

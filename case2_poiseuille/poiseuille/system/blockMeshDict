@@ -1,0 +1,79 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| 2D Poiseuille channel — Case 2 (Tier 0 verification)                        |
+| Channel: length L = 0.3 m, full height 2H = 0.01 m (H = 0.005 m half-gap)   |
+| Symmetric wall grading: cells cluster toward BOTH walls (shear is highest    |
+| there); coarsest at the centerline, matched across it.                      |
+\*---------------------------------------------------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object blockMeshDict; }
+
+convertToMeters 1;
+
+L   0.3;     // channel length (x)
+H2  0.01;    // full channel height (y), = 2*H
+zt  0.001;   // dummy thickness (z), 2D
+
+vertices
+(
+    (0   0    0)     // 0
+    (0.3 0    0)     // 1
+    (0.3 0.01 0)     // 2
+    (0   0.01 0)     // 3
+    (0   0    0.001) // 4
+    (0.3 0    0.001) // 5
+    (0.3 0.01 0.001) // 6
+    (0   0.01 0.001) // 7
+);
+
+// 200 cells along x; 80 cells across y, graded toward both walls.
+// y-grading uses three sub-divisions: fine near bottom wall, coarse mid,
+// fine near top wall (symmetric expansion ratios).
+blocks
+(
+    hex (0 1 2 3 4 5 6 7)
+    (200 80 1)
+    simpleGrading
+    (
+        1                       // x: uniform
+        (
+            (0.5 0.5 5)         // lower half: cells grow wall->center (fine at bottom wall)
+            (0.5 0.5 0.2)       // upper half: cells shrink center->wall (fine at top wall)
+        )
+        1                       // z: uniform
+    )
+);
+
+edges ();
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces ( (0 4 7 3) );
+    }
+    outlet
+    {
+        type patch;
+        faces ( (1 2 6 5) );
+    }
+    walls
+    {
+        type wall;
+        faces
+        (
+            (0 1 5 4)   // bottom wall
+            (3 7 6 2)   // top wall
+        );
+    }
+    frontAndBack
+    {
+        type empty;
+        faces
+        (
+            (0 3 2 1)   // back (z = 0)
+            (4 5 6 7)   // front (z = zt)
+        );
+    }
+);
+
+mergePatchPairs ();
